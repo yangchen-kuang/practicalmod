@@ -1,8 +1,20 @@
 # 超级实用模组 (Practical Mod)
 
-Minecraft **1.20.1** · **Fabric** · 客户端全能模组 · 支持 **模组菜单 (Mod Menu)** 配置
+Minecraft **1.20.1 / 1.20.4 / 1.21.1** · **Fabric**（兼容 Quilt）· 客户端全能模组 · 支持 **模组菜单 (Mod Menu)** 配置
 
 一整套客户端实用功能：生存自动化 + 战斗/移动增强 + X-Ray 透视 + 矿物雷达 + 小地图 + 路径点。全部在客户端实现，装到原版 / 服务器客户端即可使用。
+
+## 支持的 Minecraft 版本
+
+| Minecraft | 加载器 | 构建产物 | Java |
+| --- | --- | --- | --- |
+| 1.20.1 | Fabric（Quilt 兼容） | `practicalmod-1.0.0.jar` | 17+ |
+| 1.20.4 | Fabric（Quilt 兼容） | `practicalmod-1.20.4-1.0.0.jar` | 17+ |
+| 1.21.1 | Fabric（Quilt 兼容） | `practicalmod-1.21.1-1.0.0.jar` | 21+ |
+
+三个版本共享同一份源码（根目录 `src/main/java`）。版本差异用 `//#if MC >= ...` 条件编译块标注，由 `gradle/preprocess.gradle` 在构建时按目标版本裁剪。Quilt Loader 可直接加载 Fabric 版模组（需安装 Quilted Fabric API）。
+
+> 目前仅提供 Fabric 构建；Forge / NeoForge 需要重写平台层与事件系统，尚未适配。
 
 ## 功能一览
 
@@ -62,22 +74,26 @@ Minecraft **1.20.1** · **Fabric** · 客户端全能模组 · 支持 **模组�
 
 ## 依赖
 
-- Minecraft **1.20.1**
+- Minecraft **1.20.1 / 1.20.4 / 1.21.1**（Fabric）
 - Fabric Loader **≥ 0.15.0**
-- Fabric API（1.20.1 版本，开发用 `0.92.13+1.20.1`）
-- Java **17+**
-- Mod Menu **≥ 7.2.0**（可选；安装后模组列表出现「配置」按钮）
+- Fabric API：1.20.1 用 `0.92.13+1.20.1`；1.20.4 用 `0.97.3+1.20.4`；1.21.1 用 `0.116.19+1.21.1`
+- Java：1.20.x 需 **17+**；1.21.1 需 **21+**
+- Mod Menu（可选；安装后模组列表出现「配置」按钮）：1.20.1 用 `7.2.2`；1.20.4 用 `9.2.0`；1.21.1 用 `11.0.5`
 
 ## 下载
-在[Releaes](https://github.com/jerrykuang659/practicalmod/releases)中下载
+
+在 [Releases](https://github.com/yangchen-kuang/practicalmod/releases) 页面下载对应版本的 jar。
 
 ## 安装
 
-1. 安装 Fabric Loader 1.20.1 和 Fabric API。
-2. 把 `practicalmod-1.0.0.jar` 放进 `.minecraft/mods/`。
+1. 安装对应版本的 Fabric Loader 和 Fabric API。
+2. 把对应版本的 jar 放进 `.minecraft/mods/`：
+   - 1.20.1 → `practicalmod-1.0.0.jar`
+   - 1.20.4 → `practicalmod-1.20.4-1.0.0.jar`
+   - 1.21.1 → `practicalmod-1.21.1-1.0.0.jar`
 3. 推荐同时安装 Mod Menu；启动后即可在模组列表里配置。
 
-构建产物：`build/libs/practicalmod-1.0.0.jar`。
+构建产物：`build/libs/`（1.20.1）、`versions/1.20.4/build/libs/`、`versions/1.21.1/build/libs/`。
 
 ## 配置
 
@@ -93,17 +109,50 @@ Minecraft **1.20.1** · **Fabric** · 客户端全能模组 · 支持 **模组�
 
 ## 从源码构建
 
+根目录是 1.20.1 工程；`versions/1.20.4` 与 `versions/1.21.1` 是另外两个版本的子工程。
+
 ```bash
-# Windows
+# 1.20.1（JDK 17）
 gradlew.bat build
 
-# Linux / macOS
-./gradlew build
+# 1.20.4（JDK 17）
+gradlew.bat -p versions/1.20.4 build
+
+# 1.21.1（JDK 21）
+gradlew.bat -p versions/1.21.1 build
 ```
 
-产物：`build/libs/practicalmod-1.0.0.jar`。开发运行客户端：`gradlew.bat runClient`。
+Linux / macOS 下把 `gradlew.bat` 换成 `./gradlew` 即可。
 
+产物：
+- `build/libs/practicalmod-1.0.0.jar`
+- `versions/1.20.4/build/libs/practicalmod-1.20.4-1.0.0.jar`
+- `versions/1.21.1/build/libs/practicalmod-1.21.1-1.0.0.jar`
+
+开发运行客户端：`gradlew.bat runClient`（1.21.1 需用 JDK 21 运行）。
 首次构建需联网下载 Minecraft、Yarn 映射、Fabric API 与 Mod Menu 依赖。
+
+### 版本条件编译
+
+源码中可写：
+
+```java
+//#if MC >= 1.20.5
+// 1.20.5+ 的代码
+//#else
+// 旧版本代码
+//#endif
+```
+
+`gradle/preprocess.gradle` 在构建时按 `minecraft_version` 裁剪；JSON 资源（如 `practicalmod.mixins.json`）同样支持。支持 `>=`、`<=`、`>`、`<`、`==`。
+
+已使用的版本差异点：
+- `Screen.renderBackground`：1.20.2+ 为 4 参数版本
+- `FoodComponent`：1.20.5+ 移到 `net.minecraft.component.type`，用 `DataComponentTypes.FOOD` 读取
+- `ItemStack` NBT：1.20.5+ 用 `getComponents()` 替代 `getNbt()`
+- `FishingBobberEntity.getPlayerOwner()`：1.21+ 替代 `getOwner()`
+- `HudRenderCallback.onHudRender`：1.21+ 第二个参数为 `RenderTickCounter`
+- 交互距离：1.20.5+ 改用 `PlayerEntity.getBlockInteractionRange()` / `getEntityInteractionRange()`（`ReachMixin` 仅用于 1.20.1/1.20.4）
 
 ## 实现说明（方便二开）
 
