@@ -82,7 +82,7 @@ Minecraft **1.20.1 / 1.20.4 / 1.21.1** · **Fabric**（兼容 Quilt）· 客户�
 
 ## 下载
 
-在 [Releases](https://github.com/yangchen-kuang/practicalmod/tags) 页面下载对应版本的 jar。
+在 [Releases](https://github.com/yangchen-kuang/practicalmod/release) 页面下载对应版本的 jar。
 
 ## 安装
 
