@@ -8,9 +8,9 @@ Minecraft **1.20.1 / 1.20.4 / 1.21.1** · **Fabric**（兼容 Quilt）· 客户�
 
 | Minecraft | 加载器 | 构建产物 | Java |
 | --- | --- | --- | --- |
-| 1.20.1 | Fabric（Quilt 兼容） | `practicalmod-1.0.0.jar` | 17+ |
-| 1.20.4 | Fabric（Quilt 兼容） | `practicalmod-1.20.4-1.0.0.jar` | 17+ |
-| 1.21.1 | Fabric（Quilt 兼容） | `practicalmod-1.21.1-1.0.0.jar` | 21+ |
+| 1.20.1 | Fabric（Quilt 兼容） | `practicalmod-1.0.1.jar` | 17+ |
+| 1.20.4 | Fabric（Quilt 兼容） | `practicalmod-1.20.4-1.0.1.jar` | 17+ |
+| 1.21.1 | Fabric（Quilt 兼容） | `practicalmod-1.21.1-1.0.1.jar` | 21+ |
 
 三个版本共享同一份源码（根目录 `src/main/java`）。版本差异用 `//#if MC >= ...` 条件编译块标注，由 `gradle/preprocess.gradle` 在构建时按目标版本裁剪。Quilt Loader 可直接加载 Fabric 版模组（需安装 Quilted Fabric API）。
 
@@ -88,9 +88,9 @@ Minecraft **1.20.1 / 1.20.4 / 1.21.1** · **Fabric**（兼容 Quilt）· 客户�
 
 1. 安装对应版本的 Fabric Loader 和 Fabric API。
 2. 把对应版本的 jar 放进 `.minecraft/mods/`：
-   - 1.20.1 → `practicalmod-1.0.0.jar`
-   - 1.20.4 → `practicalmod-1.20.4-1.0.0.jar`
-   - 1.21.1 → `practicalmod-1.21.1-1.0.0.jar`
+   - 1.20.1 → `practicalmod-1.0.1.jar`
+   - 1.20.4 → `practicalmod-1.20.4-1.0.1.jar`
+   - 1.21.1 → `practicalmod-1.21.1-1.0.1.jar`
 3. 推荐同时安装 Mod Menu；启动后即可在模组列表里配置。
 
 构建产物：`build/libs/`（1.20.1）、`versions/1.20.4/build/libs/`、`versions/1.21.1/build/libs/`。
@@ -125,9 +125,9 @@ gradlew.bat -p versions/1.21.1 build
 Linux / macOS 下把 `gradlew.bat` 换成 `./gradlew` 即可。
 
 产物：
-- `build/libs/practicalmod-1.0.0.jar`
-- `versions/1.20.4/build/libs/practicalmod-1.20.4-1.0.0.jar`
-- `versions/1.21.1/build/libs/practicalmod-1.21.1-1.0.0.jar`
+- `build/libs/practicalmod-1.0.1.jar`
+- `versions/1.20.4/build/libs/practicalmod-1.20.4-1.0.1.jar`
+- `versions/1.21.1/build/libs/practicalmod-1.21.1-1.0.1.jar`
 
 开发运行客户端：`gradlew.bat runClient`（1.21.1 需用 JDK 21 运行）。
 首次构建需联网下载 Minecraft、Yarn 映射、Fabric API 与 Mod Menu 依赖。
