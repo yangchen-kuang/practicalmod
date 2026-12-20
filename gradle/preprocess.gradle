@@ -1,0 +1,114 @@
+// Shared source preprocessor for multi-version builds.
+//
+// Java sources live in the root src/main/java and may contain conditional blocks:
+//
+//   //#if MC >= 1.20.2
+//   ... code for 1.20.2 and newer ...
+//   //#else
+//   ... code for older versions ...
+//   //#endif
+//
+// Supported operators: >=, <=, >, <, ==. The version compared against is
+// `minecraft_version` from the version subproject's gradle.properties.
+// JSON resources (e.g. the mixin config) use the same directives.
+// Processed files are written to build/generated/preprocessed/{java,resources}.
+
+def preprocessMcVersion = project.minecraft_version.toString()
+def preprocessParts = preprocessMcVersion.tokenize('.').collect { it.replaceAll(/[^0-9].*$/, '').toInteger() }
+
+def preprocessCompare = { String v ->
+    def parts = v.tokenize('.').collect { it.toInteger() }
+    for (int i = 0; i < Math.max(parts.size(), preprocessParts.size()); i++) {
+        int a = i < preprocessParts.size() ? preprocessParts[i] : 0
+        int b = i < parts.size() ? parts[i] : 0
+        if (a != b) return a <=> b
+    }
+    return 0
+}
+
+def preprocessText = { List<String> lines ->
+    def out = new StringBuilder()
+    def stack = new ArrayDeque()
+    boolean keep = true
+    for (String line : lines) {
+        def trimmed = line.trim()
+        if (trimmed.startsWith('//#if ')) {
+            def cond = trimmed.substring(6).trim()
+            def m = cond =~ /^MC\s*(>=|<=|==|>|<)\s*([0-9.]+)$/
+            boolean active = false
+            if (m.matches()) {
+                int cmp = preprocessCompare(m.group(2))
+                switch (m.group(1)) {
+                    case '>=': active = cmp >= 0; break
+                    case '<=': active = cmp <= 0; break
+                    case '>': active = cmp > 0; break
+                    case '<': active = cmp < 0; break
+                    case '==': active = cmp == 0; break
+                }
+            }
+            stack.push([parent: keep, taken: keep && active])
+            keep = keep && active
+        } else if (trimmed.startsWith('//#else')) {
+            def top = stack.peek()
+            keep = top.parent && !top.taken
+            if (keep) top.taken = true
+        } else if (trimmed.startsWith('//#endif')) {
+            keep = stack.pop().parent
+        } else if (keep) {
+            out.append(line).append('\n')
+        }
+    }
+    return out.toString()
+}
+
+def preprocessTree = { File srcDir, File outRoot, boolean javaOnly ->
+    outRoot.deleteDir()
+    outRoot.mkdirs()
+    if (!srcDir.exists()) return
+    srcDir.eachFileRecurse { File f ->
+        if (f.isDirectory()) return
+        def name = f.name.toLowerCase()
+        def rel = srcDir.toPath().relativize(f.toPath()).toString()
+        def target = new File(outRoot, rel)
+        target.parentFile.mkdirs()
+        boolean isText = javaOnly ? name.endsWith('.java') : name.endsWith('.json')
+        if (isText) {
+            target.setText(preprocessText(f.readLines('UTF-8')), 'UTF-8')
+        } else if (!javaOnly) {
+            // Binary resources (icon.png, ...) are copied byte for byte.
+            target.bytes = f.bytes
+        }
+    }
+}
+
+def preprocessJavaOutDir = layout.buildDirectory.dir('generated/preprocessed/java')
+def preprocessResOutDir = layout.buildDirectory.dir('generated/preprocessed/resources')
+
+// The root project (1.20.1) keeps its sources in src/main; version subprojects
+// reuse them from two levels down.
+def preprocessJavaSrc = file('src/main/java').exists() ? file('src/main/java') : file('../../src/main/java')
+def preprocessResSrc = file('src/main/resources').exists() ? file('src/main/resources') : file('../../src/main/resources')
+
+def preprocessTask = tasks.register('preprocessSources') {
+    def javaSrc = preprocessJavaSrc
+    def resSrc = preprocessResSrc
+    inputs.dir(javaSrc)
+    inputs.dir(resSrc)
+    outputs.dir(preprocessJavaOutDir)
+    outputs.dir(preprocessResOutDir)
+    doLast {
+        preprocessTree(javaSrc, preprocessJavaOutDir.get().asFile, true)
+        preprocessTree(resSrc, preprocessResOutDir.get().asFile, false)
+    }
+}
+
+sourceSets {
+    main {
+        java.srcDirs = [preprocessJavaOutDir]
+        resources.srcDirs = [preprocessResOutDir]
+    }
+}
+
+tasks.named('compileJava').configure { dependsOn preprocessTask }
+tasks.matching { it.name == 'sourcesJar' }.configureEach { dependsOn preprocessTask }
+tasks.matching { it.name == 'processResources' }.configureEach { dependsOn preprocessTask }
