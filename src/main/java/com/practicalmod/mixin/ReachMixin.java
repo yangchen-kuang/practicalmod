@@ -1,3 +1,4 @@
+//#if MC < 1.20.5
 package com.practicalmod.mixin;
 
 import com.practicalmod.config.ModConfig;
@@ -18,3 +19,4 @@ public abstract class ReachMixin {
         }
     }
 }
+//#endif
