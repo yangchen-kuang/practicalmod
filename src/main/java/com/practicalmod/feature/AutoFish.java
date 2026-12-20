@@ -65,7 +65,13 @@ public final class AutoFish {
 
         FishingBobberEntity bobber = null;
         for (FishingBobberEntity e : client.world.getEntitiesByClass(FishingBobberEntity.class,
-                player.getBoundingBox().expand(40.0), b -> b.getOwner() == player)) {
+                player.getBoundingBox().expand(40.0), b -> {
+//#if MC >= 1.21
+                    return b.getPlayerOwner() == player;
+//#else
+                    return b.getOwner() == player;
+//#endif
+                })) {
             bobber = e;
             break;
         }
