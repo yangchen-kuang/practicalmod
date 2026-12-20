@@ -6,7 +6,12 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.player.HungerManager;
 import net.minecraft.entity.player.PlayerInventory;
+//#if MC >= 1.20.5
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.FoodComponent;
+//#else
 import net.minecraft.item.FoodComponent;
+//#endif
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
@@ -86,6 +91,13 @@ public final class AutoEat {
         int bestScore = -1;
         for (int i = 0; i < 9; i++) {
             ItemStack stack = inventory.getStack(i);
+//#if MC >= 1.20.5
+            FoodComponent food = stack.get(DataComponentTypes.FOOD);
+            if (stack.isEmpty() || food == null) {
+                continue;
+            }
+            int score = food.nutrition() * 100 + Math.round(food.saturation() * 100.0f);
+//#else
             if (stack.isEmpty() || !stack.isFood()) {
                 continue;
             }
@@ -94,6 +106,7 @@ public final class AutoEat {
                 continue;
             }
             int score = food.getHunger() * 100 + Math.round(food.getSaturationModifier() * 100.0f);
+//#endif
             if (score > bestScore) {
                 bestScore = score;
                 best = i;
