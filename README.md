@@ -69,7 +69,7 @@ Minecraft **1.20.1** · **Fabric** · 客户端全能模组 · 支持 **模组�
 - Mod Menu **≥ 7.2.0**（可选；安装后模组列表出现「配置」按钮）
 
 ## 下载
-在[Releaes](https://github.com/jerrykuang659/practicalmod/releases)下载
+在[GitHubReleaes](https://github.com/jerrykuang659/practicalmod/releases)中下载
 
 ## 安装
 
