@@ -127,7 +127,11 @@ public final class BlockBreaker {
         }
         BlockPos pos = QUEUE.get(index);
         BlockState state = client.world.getBlockState(pos);
+//#if MC >= 1.20.5
+        double reach = player.getBlockInteractionRange() + 0.75;
+//#else
         double reach = client.interactionManager.getReachDistance() + 0.75;
+//#endif
         if (player.getEyePos().squaredDistanceTo(Vec3d.ofCenter(pos)) > reach * reach) {
             index++;
             current = null;
