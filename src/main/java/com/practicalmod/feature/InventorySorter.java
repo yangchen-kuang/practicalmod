@@ -168,8 +168,13 @@ public final class InventorySorter {
         if (result != 0) {
             return result;
         }
+//#if MC >= 1.20.5
+        String nbtA = a.getComponents().toString();
+        String nbtB = b.getComponents().toString();
+//#else
         String nbtA = a.hasNbt() && a.getNbt() != null ? a.getNbt().toString() : "";
         String nbtB = b.hasNbt() && b.getNbt() != null ? b.getNbt().toString() : "";
+//#endif
         return nbtA.compareTo(nbtB);
     }
 }
