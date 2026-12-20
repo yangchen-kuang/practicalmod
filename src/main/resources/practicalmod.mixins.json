@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "package": "com.practicalmod.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "ClientPlayerInteractionManagerMixin",
+    "HandledScreenMixin",
+    "MinecraftClientMixin",
+    "GameRendererMixin",
+    "SimpleOptionAccessor",
+    "AbstractBlockStateMixin",
+    "LivingEntityMixin",
+    "PlayerEntityMixin",
+    "ReachMixin",
+    "ClientPlayerEntityMixin",
+    "ChatHudMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
