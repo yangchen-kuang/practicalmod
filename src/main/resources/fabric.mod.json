@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "practicalmod",
+  "version": "${version}",
+  "name": "超级实用模组",
+  "description": "一整套生存实用功能：一键砍树、连锁挖矿、自动补种、右键收获、自动换工具、自动进食、背包整理、夜视、缩放、耐久提醒、信息 HUD 和死亡坐标。支持模组菜单配置。",
+  "authors": [
+    "PracticalMod"
+  ],
+  "contact": {},
+  "license": "MIT",
+  "icon": "assets/practicalmod/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.practicalmod.PracticalModClient"
+    ],
+    "modmenu": [
+      "com.practicalmod.modmenu.ModMenuIntegration"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "practicalmod.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": ">=7.2.0"
+  }
+}
