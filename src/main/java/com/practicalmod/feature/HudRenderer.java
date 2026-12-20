@@ -5,6 +5,9 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.ClientPlayerEntity;
+//#if MC >= 1.21
+import net.minecraft.client.render.RenderTickCounter;
+//#endif
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -24,7 +27,11 @@ public final class HudRenderer implements HudRenderCallback {
     private static final int LINE_HEIGHT = 10;
 
     @Override
+//#if MC >= 1.21
+    public void onHudRender(DrawContext context, RenderTickCounter tickCounter) {
+//#else
     public void onHudRender(DrawContext context, float tickDelta) {
+//#endif
         MinecraftClient client = MinecraftClient.getInstance();
         ModConfig config = ModConfig.get();
         ClientPlayerEntity player = client.player;
