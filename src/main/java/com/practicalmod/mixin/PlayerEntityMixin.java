@@ -19,4 +19,25 @@ public abstract class PlayerEntityMixin {
             cir.setReturnValue(cir.getReturnValueF() * config.speedMultiplier);
         }
     }
+
+//#if MC >= 1.20.5
+    // 1.20.5+ moved reach distance from the interaction manager to the player.
+    @Inject(method = "getBlockInteractionRange", at = @At("RETURN"), cancellable = true)
+    private void practicalmod$blockReach(CallbackInfoReturnable<Double> cir) {
+        PlayerEntity self = (PlayerEntity) (Object) this;
+        ModConfig config = ModConfig.get();
+        if (self == MinecraftClient.getInstance().player && config.reachEnabled) {
+            cir.setReturnValue((double) Math.max(1.0f, config.reachDistance));
+        }
+    }
+
+    @Inject(method = "getEntityInteractionRange", at = @At("RETURN"), cancellable = true)
+    private void practicalmod$entityReach(CallbackInfoReturnable<Double> cir) {
+        PlayerEntity self = (PlayerEntity) (Object) this;
+        ModConfig config = ModConfig.get();
+        if (self == MinecraftClient.getInstance().player && config.reachEnabled) {
+            cir.setReturnValue((double) Math.max(1.0f, config.reachDistance));
+        }
+    }
+//#endif
 }
