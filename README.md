@@ -68,6 +68,9 @@ Minecraft **1.20.1** · **Fabric** · 客户端全能模组 · 支持 **模组�
 - Java **17+**
 - Mod Menu **≥ 7.2.0**（可选；安装后模组列表出现「配置」按钮）
 
+## 下载
+在[Releaes](https://github.com/jerrykuang659/practicalmod/releases)下载
+
 ## 安装
 
 1. 安装 Fabric Loader 1.20.1 和 Fabric API。
