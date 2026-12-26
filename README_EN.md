@@ -1,6 +1,6 @@
 # Practical Mod (超级实用模组)
 
-**English** | [简体中文](README.md)
+[简体中文](README.md) | [English](README_EN.md)
 
 Minecraft **1.20.1 / 1.20.4 / 1.21.1** · **Fabric** (Quilt compatible) · All-in-one client-side utility mod · Supports configuration via **Mod Menu**
 
